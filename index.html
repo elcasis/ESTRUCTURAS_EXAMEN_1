@@ -1,0 +1,3201 @@
+```html
+<!DOCTYPE html>
+<html lang="es" data-font="md">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <title>Java NodoMaster: Puzles de Métodos y Enlaces</title>
+  <style>
+    /* =========================================================================
+       VARIABLES DE TEMA IDE OSCURO GAMIFICADO Y ESCALA DE ACCESIBILIDAD
+       ========================================================================= */
+    :root {
+      --bg-app: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-2: #263349;
+      --bg-code: #0b1120;
+      --border: #334155;
+      --border-light: #475569;
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-sky: #38bdf8;
+      --accent-sky-dark: #0284c7;
+      --accent-emerald: #10b981;
+      --accent-emerald-dark: #059669;
+      --accent-rose: #f43f5e;
+      --accent-rose-dark: #be123c;
+      --accent-amber: #f59e0b;
+      --accent-violet: #a78bfa;
+
+      /* Colores de sintaxis Java */
+      --tok-keyword: #c084fc;
+      --tok-class: #fbbf24;
+      --tok-method: #38bdf8;
+      --tok-string: #34d399;
+      --tok-literal: #fb923c;
+      --tok-op: #f472b6;
+      --tok-comment: #64748b;
+
+      /* Escalas dinámicas controladas por A- / A / A+ / A++ */
+      --ui-size: 14px;
+      --title-size: 17px;
+      --code-size: 14px;
+      --chip-pad-y: 9px;
+      --chip-pad-x: 12px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    html[data-font="sm"] {
+      --ui-size: 12.5px;
+      --title-size: 15px;
+      --code-size: 12.5px;
+      --chip-pad-y: 7px;
+      --chip-pad-x: 10px;
+    }
+    html[data-font="md"] {
+      --ui-size: 14px;
+      --title-size: 17px;
+      --code-size: 14px;
+      --chip-pad-y: 9px;
+      --chip-pad-x: 12px;
+    }
+    html[data-font="lg"] {
+      --ui-size: 16px;
+      --title-size: 19px;
+      --code-size: 16.5px;
+      --chip-pad-y: 11px;
+      --chip-pad-x: 13px;
+    }
+    html[data-font="xl"] {
+      --ui-size: 18px;
+      --title-size: 21px;
+      --code-size: 19px;
+      --chip-pad-y: 12px;
+      --chip-pad-x: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: var(--ui-size);
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 0;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       CONTENEDOR PRINCIPAL MOBILE-FIRST (100dvh + SAFE AREAS iPhone 11)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 680px;
+      height: 100dvh;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.10), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.08), transparent 45%),
+        var(--bg-app);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       BARRA SUPERIOR (HUD + CONTROL DE TAMAÑO DE LETRA A- / A / A+ / A++)
+       ========================================================================= */
+    .top-bar {
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: calc(8px + var(--safe-top));
+      padding-left: max(10px, var(--safe-left));
+      padding-right: max(10px, var(--safe-right));
+      padding-bottom: 8px;
+      z-index: 30;
+    }
+
+    .top-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:active {
+      background: var(--bg-surface-2);
+    }
+
+    .brand-mini {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--accent-sky);
+    }
+    .brand-mini span {
+      color: var(--text-main);
+    }
+
+    .reto-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    .hud-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .hearts-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      font-size: 15px;
+      line-height: 1;
+      padding: 4px 7px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+    }
+
+    .heart-item {
+      display: inline-block;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .heart-item.lost {
+      opacity: 0.28;
+      filter: grayscale(1);
+      transform: scale(0.85);
+    }
+    .heart-item.breaking {
+      animation: heartBreak 0.45s ease;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 7px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stat-chip.streak-hot {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    /* Fila secundaria: Control de letra grande A- / A / A+ / A++ y barra de progreso */
+    .top-row-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .font-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .font-btn {
+      min-width: 38px;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .font-btn.active {
+      background: var(--accent-sky);
+      color: #082f49;
+      box-shadow: 0 2px 6px rgba(56, 189, 248, 0.35);
+    }
+
+    .mode-tabs-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      flex: 1;
+      min-width: 0;
+      justify-content: space-between;
+    }
+
+    .mode-tab-mini {
+      flex: 1;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+      transition: all 0.15s;
+    }
+    .mode-tab-mini.active {
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-surface);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-sky), var(--accent-emerald));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================================
+       PANTALLAS Y ÁREA SCROLLABLE PRINCIPAL
+       ========================================================================= */
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px max(12px, var(--safe-right)) 20px max(12px, var(--safe-left));
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       PANTALLA DE INICIO
+       ========================================================================= */
+    .hero-card {
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-sky);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: calc(var(--title-size) + 7px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      margin: 6px 0 14px;
+      color: var(--text-muted);
+      font-size: var(--ui-size);
+      line-height: 1.4;
+    }
+
+    /* Mini tren visual de nodos */
+    .node-train {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 10px 8px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .train-node {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .train-val {
+      padding: 4px 8px;
+      color: var(--tok-string);
+      font-weight: 700;
+    }
+    .train-ptr {
+      padding: 4px 6px;
+      background: rgba(56, 189, 248, 0.22);
+      color: var(--accent-sky);
+      font-size: 11px;
+    }
+    .train-arrow {
+      color: var(--accent-sky);
+      font-weight: 800;
+    }
+    .train-null {
+      color: var(--tok-literal);
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: rgba(251, 146, 60, 0.12);
+      border: 1px dashed rgba(251, 146, 60, 0.45);
+    }
+
+    .panel-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .panel-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .segmented-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .segmented-grid.two-cols {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: var(--bg-code);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: calc(var(--ui-size) - 1px);
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .seg-option .seg-icon {
+      font-size: 19px;
+      line-height: 1.1;
+    }
+    .seg-option .seg-sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+    .seg-option.selected {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-sky);
+      color: var(--text-main);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .howto-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .howto-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: calc(var(--ui-size) - 0.5px);
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+    .howto-badge {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .record-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-weight: 700;
+      font-size: var(--ui-size);
+      margin-bottom: 12px;
+    }
+
+    /* =========================================================================
+       PANTALLA DE JUEGO
+       ========================================================================= */
+    .challenge-header {
+      margin-bottom: 10px;
+    }
+
+    .challenge-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .type-badge.huecos {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+    .type-badge.ordenar {
+      background: rgba(167, 139, 250, 0.16);
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.38);
+    }
+
+    .hint-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .challenge-title {
+      margin: 0 0 4px;
+      font-size: var(--title-size);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .challenge-desc {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: var(--ui-size);
+      line-height: 1.42;
+    }
+
+    .hint-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fef3c7;
+      font-size: calc(var(--ui-size) - 0.5px);
+      line-height: 1.4;
+      animation: fadeSlideIn 0.2s ease;
+    }
+    .hint-box.visible {
+      display: block;
+    }
+
+    /* =========================================================================
+       TARJETA IDE OSCURO (EDITOR DE CÓDIGO / TABLERO DE PUZLE)
+       ========================================================================= */
+    .ide-card {
+      background: var(--bg-code);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .ide-card.state-success {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25), 0 8px 24px rgba(16, 185, 129, 0.2);
+    }
+    .ide-card.state-error {
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.22);
+      animation: shakeX 0.36s ease;
+    }
+
+    .ide-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #131c31;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ide-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ide-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .ide-dot.r { background: #ef4444; }
+    .ide-dot.y { background: #f59e0b; }
+    .ide-dot.g { background: #10b981; }
+
+    .ide-filename {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 8px;
+      font-weight: 600;
+    }
+
+    .ide-counter {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      color: var(--accent-sky);
+      border: 1px solid var(--border);
+    }
+
+    .ide-body {
+      padding: 12px 10px;
+      font-family: var(--font-mono);
+      font-size: var(--code-size);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .code-context-line {
+      color: #94a3b8;
+      padding: 2px 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      opacity: 0.88;
+    }
+
+    .code-wrapper-line {
+      color: #cbd5e1;
+      padding: 4px 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: rgba(30, 41, 59, 0.45);
+      border-radius: 8px;
+      margin: 2px 0;
+    }
+
+    /* =========================================================================
+       MECÁNICA TIPO A: HUECOS ([ ___ ]) Y PIEZAS MAGNÉTICAS
+       ========================================================================= */
+    .hueco-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 3px;
+      padding: 8px 6px;
+      margin: 4px 0;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      line-height: 1.5;
+    }
+
+    .code-static-seg {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-weight: 600;
+    }
+
+    .code-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: var(--code-size);
+      font-weight: 700;
+      vertical-align: middle;
+      position: relative;
+      transition: transform 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+      max-width: 100%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: center;
+    }
+
+    .code-slot.empty {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px dashed #475569;
+      color: var(--text-dim);
+    }
+    .code-slot.empty.is-target {
+      border-color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-sky);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .code-slot.filled {
+      background: linear-gradient(180deg, #1e3a5f, #172d4a);
+      border: 1.5px solid var(--accent-sky);
+      box-shadow: 0 3px 0 #0c4a6e;
+      color: var(--text-main);
+      animation: magneticSnap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    /* Muesca lateral de pieza de puzle */
+    .code-slot.filled::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--accent-sky);
+    }
+
+    .code-slot.is-correct {
+      background: linear-gradient(180deg, #065f46, #064e3b);
+      border-color: var(--accent-emerald);
+      box-shadow: 0 3px 0 #022c22;
+    }
+    .code-slot.is-correct::before {
+      background: var(--accent-emerald);
+    }
+
+    .code-slot.is-error {
+      background: linear-gradient(180deg, #7f1d1d, #4c0519);
+      border-color: var(--accent-rose);
+      box-shadow: 0 3px 0 #450a0a;
+      text-decoration: underline wavy #fda4af;
+      text-underline-offset: 3px;
+      animation: shakeX 0.35s ease;
+    }
+    .code-slot.is-error::before {
+      background: var(--accent-rose);
+    }
+
+    /* =========================================================================
+       MECÁNICA TIPO B: TABLERO DE ENSAMBLAJE Y PIEZAS DE BLOQUE
+       ========================================================================= */
+    .assembly-board {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 92px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1.5px dashed var(--border);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .assembly-board.has-items {
+      border-style: solid;
+      border-color: rgba(56, 189, 248, 0.22);
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .board-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 20px 12px;
+      color: var(--text-dim);
+      font-family: var(--font-sans);
+      font-size: calc(var(--ui-size) - 0.5px);
+      text-align: center;
+    }
+
+    .placed-block {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 8px 8px 10px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #1e293b, #172033);
+      border: 1.5px solid #3b82f6;
+      border-left: 5px solid var(--accent-sky);
+      box-shadow: 0 3px 0 #0f172a;
+      position: relative;
+      transition: transform 0.16s ease, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      animation: magneticSnap 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    /* Muesca de encaje superior tipo bloque de código */
+    .placed-block::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 22px;
+      width: 18px;
+      height: 5px;
+      border-radius: 4px 4px 0 0;
+      background: #3b82f6;
+      opacity: 0.7;
+    }
+
+    .placed-block.is-correct {
+      background: linear-gradient(180deg, #064e3b, #05382b);
+      border-color: var(--accent-emerald);
+      border-left-color: #34d399;
+    }
+    .placed-block.is-correct::before {
+      background: var(--accent-emerald);
+    }
+
+    .placed-block.is-error {
+      background: linear-gradient(180deg, #5c1222, #3f0a17);
+      border-color: var(--accent-rose);
+      border-left-color: #fb7185;
+      animation: shakeX 0.36s ease;
+    }
+    .placed-block.is-error::before {
+      background: var(--accent-rose);
+    }
+    .placed-block.is-error .block-code {
+      text-decoration: underline wavy #fda4af;
+      text-underline-offset: 4px;
+    }
+
+    .placed-block.is-dragging {
+      opacity: 0.92;
+      z-index: 25;
+      border-color: var(--accent-amber);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+    .placed-block.drop-before {
+      box-shadow: 0 -4px 0 var(--accent-amber), 0 3px 0 #0f172a;
+    }
+    .placed-block.drop-after {
+      box-shadow: 0 4px 0 var(--accent-amber);
+    }
+
+    .drag-handle {
+      flex-shrink: 0;
+      width: 24px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 16px;
+      cursor: grab;
+      touch-action: none;
+      border-radius: 6px;
+    }
+    .drag-handle:active {
+      color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .line-num {
+      flex-shrink: 0;
+      width: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .block-code {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: var(--code-size);
+      font-weight: 600;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .block-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-ctrl {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .mini-ctrl:disabled {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+    .mini-ctrl.del {
+      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    /* =========================================================================
+       BANCO DE PIEZAS (PUZLES DESORDENADOS + TRAMPAS)
+       ========================================================================= */
+    .bank-section {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .bank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .bank-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .bank-tip {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .bank-grid-huecos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .bank-grid-ordenar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .puzzle-piece {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      text-align: left;
+      padding: var(--chip-pad-y) var(--chip-pad-x);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #27354d, #1c273b);
+      border: 1.5px solid #475569;
+      box-shadow: 0 4px 0 #0f172a;
+      font-family: var(--font-mono);
+      font-size: var(--code-size);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.38;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 100%;
+      transition: transform 0.14s, opacity 0.2s, border-color 0.15s, background 0.15s;
+    }
+
+    /* Muesca decorativa de puzle */
+    .puzzle-piece.type-hueco::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 7px;
+      height: 11px;
+      border-radius: 0 5px 5px 0;
+      background: #475569;
+    }
+
+    .puzzle-piece.type-bloque {
+      width: 100%;
+      padding-left: 14px;
+      border-left: 5px solid var(--accent-violet);
+    }
+    .puzzle-piece.type-bloque::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 20px;
+      width: 16px;
+      height: 4px;
+      border-radius: 4px 4px 0 0;
+      background: var(--accent-violet);
+      opacity: 0.75;
+    }
+
+    .puzzle-piece:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 2px 0 #0f172a;
+      border-color: var(--accent-sky);
+    }
+
+    .puzzle-piece.used {
+      opacity: 0.24;
+      pointer-events: none;
+      transform: scale(0.96);
+      box-shadow: none;
+      border-style: dashed;
+    }
+
+    /* =========================================================================
+       PANEL DE FEEDBACK / CONSOLA SIMULADA JAVA
+       ========================================================================= */
+    .feedback-panel {
+      display: none;
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      animation: fadeSlideIn 0.25s ease;
+    }
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    .feedback-panel.success {
+      background: rgba(6, 78, 59, 0.55);
+      border: 1.5px solid var(--accent-emerald);
+    }
+    .feedback-panel.error {
+      background: rgba(127, 29, 29, 0.45);
+      border: 1.5px solid var(--accent-rose);
+    }
+    .feedback-panel.warn {
+      background: rgba(120, 53, 15, 0.45);
+      border: 1.5px solid var(--accent-amber);
+    }
+
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: calc(var(--ui-size) + 1px);
+      margin-bottom: 6px;
+    }
+    .feedback-panel.success .feedback-head { color: #6ee7b7; }
+    .feedback-panel.error .feedback-head { color: #fda4af; }
+    .feedback-panel.warn .feedback-head { color: #fde68a; }
+
+    .feedback-msg {
+      margin: 0;
+      font-size: var(--ui-size);
+      line-height: 1.45;
+      color: #f1f5f9;
+    }
+
+    .console-box {
+      margin-top: 9px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: #050a14;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-family: var(--font-mono);
+      font-size: calc(var(--code-size) - 1px);
+      line-height: 1.5;
+      color: #a7f3d0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .console-prompt {
+      color: var(--accent-sky);
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       BARRA INFERIOR FIJA (ZONA DEL PULGAR EN iPhone 11)
+       ========================================================================= */
+    .bottom-bar {
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      padding-bottom: calc(10px + var(--safe-bottom));
+      padding-left: max(12px, var(--safe-left));
+      padding-right: max(12px, var(--safe-right));
+      display: none;
+      align-items: center;
+      gap: 9px;
+      z-index: 30;
+    }
+    .bottom-bar.visible {
+      display: flex;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: calc(var(--ui-size) + 1px);
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #022c22;
+      box-shadow: 0 4px 0 #064e3b, 0 8px 20px rgba(16, 185, 129, 0.25);
+      transition: transform 0.12s, box-shadow 0.12s, filter 0.15s;
+    }
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #064e3b;
+    }
+    .btn-primary.btn-sky {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #082f49;
+      box-shadow: 0 4px 0 #0c4a6e, 0 8px 20px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary.btn-rose {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      color: #fff1f2;
+      box-shadow: 0 4px 0 #881337, 0 8px 20px rgba(244, 63, 94, 0.28);
+    }
+
+    .btn-secondary {
+      min-height: 50px;
+      padding: 0 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: var(--ui-size);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      box-shadow: 0 4px 0 #0b1120;
+      flex-shrink: 0;
+    }
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0b1120;
+    }
+
+    /* =========================================================================
+       PANTALLAS DE VICTORIA Y GAME OVER
+       ========================================================================= */
+    .result-card {
+      margin: auto 0;
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .result-card.victory {
+      border-color: var(--accent-emerald);
+    }
+    .result-card.gameover {
+      border-color: var(--accent-rose);
+    }
+
+    .result-emoji {
+      font-size: 56px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: bounceIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .result-title {
+      margin: 0 0 6px;
+      font-size: calc(var(--title-size) + 6px);
+      font-weight: 900;
+    }
+    .result-card.victory .result-title { color: #6ee7b7; }
+    .result-card.gameover .result-title { color: #fda4af; }
+
+    .result-rank {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .result-subtitle {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: var(--ui-size);
+      line-height: 1.45;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+    .stat-box-val {
+      font-size: calc(var(--title-size) + 2px);
+      font-weight: 900;
+      color: var(--accent-sky);
+      line-height: 1.2;
+    }
+    .stat-box-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       COLORES DE SINTAXIS JAVA
+       ========================================================================= */
+    .tok-keyword { color: var(--tok-keyword); font-weight: 800; }
+    .tok-class   { color: var(--tok-class); font-weight: 800; }
+    .tok-method  { color: var(--tok-method); }
+    .tok-string  { color: var(--tok-string); }
+    .tok-literal { color: var(--tok-literal); font-weight: 800; }
+    .tok-op      { color: var(--tok-op); font-weight: 800; }
+    .tok-comment { color: var(--tok-comment); font-style: italic; }
+
+    /* =========================================================================
+       CONFETI PURO CSS/JS PARA VICTORIA
+       ========================================================================= */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 60;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -14px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+
+    /* =========================================================================
+       ANIMACIONES
+       ========================================================================= */
+    @keyframes magneticSnap {
+      0% { transform: scale(0.86); opacity: 0.6; }
+      65% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heartBreak {
+      0% { transform: scale(1.3); }
+      35% { transform: scale(0.75) rotate(-14deg); }
+      70% { transform: scale(1.1) rotate(10deg); }
+      100% { transform: scale(0.85); opacity: 0.28; }
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      65% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105dvh) rotate(720deg); opacity: 0; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         BARRA SUPERIOR SIEMPRE ACCESIBLE (HUD + CONTROL A- / A / A+ / A++)
+         ======================================================================= -->
+    <header class="top-bar">
+      <div class="top-row-main">
+        <div class="hud-left">
+          <button id="btnHome" class="icon-btn" aria-label="Volver al menú principal" title="Menú principal">🏠</button>
+          <span id="brandMini" class="brand-mini">Java <span>NodoMaster</span></span>
+          <span id="retoPill" class="reto-pill hidden">Reto 1/10</span>
+        </div>
+
+        <div id="hudLivesWrap" class="hud-center hidden">
+          <div id="heartsBar" class="hearts-bar" aria-label="Vidas restantes"></div>
+        </div>
+
+        <div class="hud-right">
+          <span id="scoreChip" class="stat-chip hidden">⭐ 0</span>
+          <span id="streakChip" class="stat-chip hidden">🔥 0</span>
+          <button id="btnSound" class="icon-btn" aria-label="Activar o silenciar sonido" title="Sonido">🔊</button>
+        </div>
+      </div>
+
+      <div class="top-row-controls">
+        <!-- Botones grandes de tamaño de letra guardados en localStorage -->
+        <div class="font-controls" role="group" aria-label="Tamaño de letra">
+          <button class="font-btn" data-font-size="sm">A-</button>
+          <button class="font-btn" data-font-size="md">A</button>
+          <button class="font-btn" data-font-size="lg">A+</button>
+          <button class="font-btn" data-font-size="xl">A++</button>
+        </div>
+
+        <!-- Pestañas rápidas de mecánica dual -->
+        <div class="mode-tabs-mini" role="tablist" aria-label="Filtro de mecánica de puzle">
+          <button class="mode-tab-mini active" data-tab-filter="todos" role="tab">⚡ Todos</button>
+          <button class="mode-tab-mini" data-tab-filter="huecos" role="tab">🧩 Huecos</button>
+          <button class="mode-tab-mini" data-tab-filter="ordenar" role="tab">🧱 Ordenar</button>
+        </div>
+      </div>
+
+      <div id="progressTrack" class="progress-track hidden">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         PANTALLA 1: INICIO / SELECTOR DE MECÁNICA Y ORDEN
+         ======================================================================= -->
+    <main id="screenStart" class="screen active">
+      <section class="hero-card">
+        <div class="hero-badge">☕ Java POO · Listas Enlazadas</div>
+        <h1 class="hero-title">Java NodoMaster</h1>
+        <p class="hero-sub">Domina métodos, punteros y enlaces ensamblando puzles táctiles de código sin escribir con el teclado.</p>
+        <div class="node-train" aria-hidden="true">
+          <span class="train-node"><span class="train-val">"Tren"</span><span class="train-ptr">sig</span></span>
+          <span class="train-arrow">──▶</span>
+          <span class="train-node"><span class="train-val">"Avión"</span><span class="train-ptr">sig</span></span>
+          <span class="train-arrow">──▶</span>
+          <span class="train-node"><span class="train-val">"Coche"</span><span class="train-ptr">sig</span></span>
+          <span class="train-arrow">──▶</span>
+          <span class="train-null">null</span>
+        </div>
+      </section>
+
+      <div id="recordStrip" class="record-strip hidden">
+        <span>🏆 Tu mejor puntuación</span>
+        <span id="recordValue">0 pts</span>
+      </div>
+
+      <section class="panel-box">
+        <h2 class="panel-label">
+          <span>1. Elige la mecánica de puzle</span>
+          <span id="selectedCountBadge">10 retos</span>
+        </h2>
+        <div class="segmented-grid" id="startFilterGrid">
+          <button class="seg-option selected" data-filter="todos">
+            <span class="seg-icon">⚡</span>
+            <span>Todos</span>
+            <span class="seg-sub">10 retos</span>
+          </button>
+          <button class="seg-option" data-filter="huecos">
+            <span class="seg-icon">🧩</span>
+            <span>Huecos</span>
+            <span class="seg-sub">Tipo A</span>
+          </button>
+          <button class="seg-option" data-filter="ordenar">
+            <span class="seg-icon">🧱</span>
+            <span>Ordenar</span>
+            <span class="seg-sub">Tipo B</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel-box">
+        <h2 class="panel-label">2. Orden de los ejercicios</h2>
+        <div class="segmented-grid two-cols" id="startOrderGrid">
+          <button class="seg-option selected" data-order="progresivo">
+            <span class="seg-icon">📈</span>
+            <span>Progresivo</span>
+            <span class="seg-sub">Del 1 al 10</span>
+          </button>
+          <button class="seg-option" data-order="aleatorio">
+            <span class="seg-icon">🎲</span>
+            <span>Aleatorio</span>
+            <span class="seg-sub">Sin repetir</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel-box">
+        <h2 class="panel-label">Cómo se juega</h2>
+        <ul class="howto-list">
+          <li>
+            <span class="howto-badge">🧩</span>
+            <span><strong>Rellenar Huecos:</strong> Toca una pieza para encajarla en el código; tócala colocada para devolverla al banco.</span>
+          </li>
+          <li>
+            <span class="howto-badge">🧱</span>
+            <span><strong>Ordenar Bloques:</strong> Ensambla las líneas en orden lógico, esquiva las trampas y reordena con <strong>⬆️ ⬇️ ✖️</strong> o arrastrando <strong>⋮⋮</strong>.</span>
+          </li>
+          <li>
+            <span class="howto-badge">❤️</span>
+            <span><strong>5 Vidas y Combos 🔥:</strong> Cada fallo al compilar resta 1 vida y te explica exactamente el porqué en Java.</span>
+          </li>
+        </ul>
+      </section>
+
+      <button id="btnStartGame" class="btn-primary btn-sky" style="margin-top: 2px; margin-bottom: calc(8px + var(--safe-bottom));">
+        ▶ EMPEZAR PARTIDA
+      </button>
+    </main>
+
+    <!-- =======================================================================
+         PANTALLA 2: TABLERO ACTIVO DE PUZLE
+         ======================================================================= -->
+    <main id="screenGame" class="screen">
+      <section class="challenge-header">
+        <div class="challenge-meta-row">
+          <span id="typeBadge" class="type-badge huecos">🧩 Rellenar Huecos</span>
+          <button id="btnHint" class="hint-toggle">💡 Pista</button>
+        </div>
+        <h2 id="challengeTitle" class="challenge-title"></h2>
+        <p id="challengeDesc" class="challenge-desc"></p>
+        <div id="hintBox" class="hint-box"></div>
+      </section>
+
+      <!-- Editor IDE / Tablero de ensamblaje -->
+      <section id="ideCard" class="ide-card">
+        <div class="ide-topbar">
+          <div style="display:flex; align-items:center; min-width:0;">
+            <div class="ide-dots">
+              <span class="ide-dot r"></span>
+              <span class="ide-dot y"></span>
+              <span class="ide-dot g"></span>
+            </div>
+            <span class="ide-filename">NodoMaster.java</span>
+          </div>
+          <span id="ideCounter" class="ide-counter">0 / 0</span>
+        </div>
+        <div id="ideBody" class="ide-body"></div>
+      </section>
+
+      <!-- Feedback / Consola simulada -->
+      <section id="feedbackPanel" class="feedback-panel" aria-live="polite">
+        <div id="feedbackHead" class="feedback-head"></div>
+        <p id="feedbackMsg" class="feedback-msg"></p>
+        <div id="consoleBox" class="console-box hidden"></div>
+      </section>
+
+      <!-- Banco de piezas desordenadas -->
+      <section class="bank-section">
+        <div class="bank-header">
+          <span class="bank-title">🧰 Banco de piezas</span>
+          <span id="bankTip" class="bank-tip">Toca para encajar</span>
+        </div>
+        <div id="pieceBank"></div>
+      </section>
+    </main>
+
+    <!-- =======================================================================
+         PANTALLA 3: VICTORIA / GAME OVER
+         ======================================================================= -->
+    <main id="screenResult" class="screen">
+      <section id="resultCard" class="result-card">
+        <div id="resultEmoji" class="result-emoji">🏆</div>
+        <h2 id="resultTitle" class="result-title">¡Victoria!</h2>
+        <div id="resultRank" class="result-rank hidden"></div>
+        <p id="resultSubtitle" class="result-subtitle"></p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="resScore" class="stat-box-val">0</div>
+            <div class="stat-box-lbl">Puntuación</div>
+          </div>
+          <div class="stat-box">
+            <div id="resProgress" class="stat-box-val">0/10</div>
+            <div class="stat-box-lbl">Retos</div>
+          </div>
+          <div class="stat-box">
+            <div id="resStreak" class="stat-box-val">🔥 0</div>
+            <div class="stat-box-lbl">Mejor racha</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btnRetry" class="btn-primary">🔄 Reintentar partida</button>
+          <button id="btnPlayRandom" class="btn-primary btn-sky hidden">🎲 Repetir en modo aleatorio</button>
+          <button id="btnBackMenu" class="btn-secondary" style="width:100%;">🏠 Volver al menú</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- =======================================================================
+         BARRA INFERIOR DE ACCIONES DE COMPILACIÓN (RUN)
+         ======================================================================= -->
+    <footer id="bottomBar" class="bottom-bar">
+      <button id="btnClear" class="btn-secondary" aria-label="Limpiar tablero">🔄 Limpiar</button>
+      <button id="btnRun" class="btn-primary">▶ COMPILAR Y EJECUTAR (RUN)</button>
+    </footer>
+  </div>
+
+  <div id="confettiLayer" class="confetti-layer"></div>
+
+  <script>
+    /* =========================================================================
+       BANCO DE EJERCICIOS MODULAR (ARQUITECTURA EXTENSIBLE)
+       =========================================================================
+       Para añadir nuevos bloques temáticos en el futuro (Pilas, Colas, Listas
+       Dobles, Árboles Binarios, Grafos...) NO hace falta tocar el motor del juego.
+       Simplemente añade nuevos objetos al array BANCO_EJERCICIOS siguiendo uno
+       de estos dos esquemas:
+
+       1) PUZLE TIPO A — RELLENAR HUECOS (tipo: "huecos"):
+       {
+         id: 11,
+         modulo: "Pilas (Stack)",         // Etiqueta temática opcional
+         tipo: "huecos",
+         titulo: "Título corto del reto",
+         objetivo: "Explicación clara de qué debe lograr el jugador.",
+         pista: "Consejo conceptual sin revelar directamente la respuesta.",
+         contexto: ['// Líneas previas opcionales solo de lectura'],
+         plantilla: ['Nodo tope = {{0}}.{{1}};'], // Usa {{0}}, {{1}}... para cada hueco
+         contextoDespues: ['// Líneas posteriores opcionales'],
+         solucion: ['pila', 'pop()'],     // Respuesta exacta de cada hueco en orden
+         trampas: ['Pila', 'push()'],     // Piezas distractoras realistas
+         erroresPorTrampa: {              // Explicación pedagógica específica por trampa
+           'Pila': 'Debes invocar el método sobre la instancia pila, no sobre la clase.'
+         },
+         errorGenerico: 'Mensaje si usó piezas válidas pero en hueco equivocado.',
+         salidaConsola: ['> javac NodoMaster.java', '> tope = "Elemento"']
+       }
+
+       2) PUZLE TIPO B — ENSAMBLAR Y ORDENAR BLOQUES (tipo: "ordenar"):
+       {
+         id: 12,
+         modulo: "Árboles Binarios",
+         tipo: "ordenar",
+         titulo: "Recorrido en Preorden",
+         objetivo: "Ordena las piezas para visitar raíz, izquierda y derecha.",
+         pista: "Primero comprueba el caso base (nodo == null).",
+         envolturaInicio: 'public void preorden(NodoArbol n) {', // Opcional
+         envolturaFin: '}',                                      // Opcional
+         solucion: [                      // Orden canónico exacto de las líneas
+           'if (n == null) return;',
+           'System.out.println(n.getDato());',
+           'preorden(n.getIzq());',
+           'preorden(n.getDer());'
+         ],
+         trampas: ['while (n == null) {'],
+         erroresPorTrampa: {
+           'while (n == null) {': 'En recursión el caso base usa if, no un bucle while.'
+         },
+         errorOrden: 'Revisa el orden lógico de las instrucciones del algoritmo.',
+         // Opcional: validarOrden(lineasColocadas) => { ok, indicesError, mensaje }
+         // Útil si el algoritmo admite permutaciones válidas en Java o diagnósticos finos.
+         salidaConsola: ['> javac NodoMaster.java', '> Preorden ejecutado con éxito']
+       }
+       ========================================================================= */
+    const BANCO_EJERCICIOS = [
+      // -----------------------------------------------------------------------
+      // RETO 1: [Tipo Huecos] Llamar a un método básico (Getter)
+      // -----------------------------------------------------------------------
+      {
+        id: 1,
+        modulo: "Listas Enlazadas",
+        tipo: "huecos",
+        titulo: "Llamar a un método básico (Getter)",
+        objetivo: 'Dado Nodo n1 = new Nodo("Tren");, completa la línea para obtener la palabra guardada dentro de n1.',
+        pista: "Los métodos de instancia en Java se invocan sobre el objeto concreto (n1), no sobre la clase, y siempre llevan paréntesis ().",
+        contexto: ['Nodo n1 = new Nodo("Tren");'],
+        plantilla: ['String texto = {{0}}.{{1}};'],
+        solucion: ["n1", "getPalabra()"],
+        trampas: ["Nodo", "getPalabra", "setPalabra()"],
+        erroresPorTrampa: {
+          "Nodo": "Error de compilación: usaste el nombre de la clase (Nodo) en lugar del objeto concreto (n1). getPalabra() es un método de instancia, no static.",
+          "getPalabra": "Error de sintaxis: faltan los paréntesis (). En Java, para llamar a un método siempre debes escribir getPalabra().",
+          "setPalabra()": "Método incorrecto: setPalabra() es un Setter (sirve para modificar un dato, no devuelve la palabra). Aquí necesitas el Getter: getPalabra()."
+        },
+        errorGenerico: "Revisa el orden: primero va el objeto (n1), luego el punto y después el método getter getPalabra().",
+        salidaConsola: [
+          'String texto = "Tren";',
+          '✓ Getter ejecutado correctamente sobre el objeto n1.'
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 2: [Tipo Huecos] Enlazar dos vagones (Setter)
+      // -----------------------------------------------------------------------
+      {
+        id: 2,
+        modulo: "Listas Enlazadas",
+        tipo: "huecos",
+        titulo: "Enlazar dos vagones (Setter)",
+        objetivo: 'Dados n1 ("Tren") y n2 ("Avión"), engancha el vagón n2 justo detrás de n1.',
+        pista: "El nodo que guarda el enlace hacia el siguiente es n1, y el método que modifica ese enlace es el Setter.",
+        contexto: [
+          'Nodo n1 = new Nodo("Tren");',
+          'Nodo n2 = new Nodo("Avión");'
+        ],
+        plantilla: ['{{0}}.{{1}};'],
+        solucion: ["n1", "setSiguiente(n2)"],
+        trampas: ["n2", "getSiguiente()", "Nodo"],
+        erroresPorTrampa: {
+          "n2": "Error lógico: si invocas el método sobre n2, estarías haciendo que n2 apunte a sí mismo en lugar de enganchar n2 detrás de n1.",
+          "getSiguiente()": "Método incorrecto: getSiguiente() solo consulta cuál es el siguiente nodo, no enlaza nada. Para conectar vagones usa setSiguiente(n2).",
+          "Nodo": "Error de compilación: Nodo es la clase (el molde), no el objeto. Debes llamar al setter sobre la instancia n1."
+        },
+        errorGenerico: "Primero coloca el objeto origen (n1) y después el método setter setSiguiente(n2).",
+        salidaConsola: [
+          'Enlace creado: [Tren] ──▶ [Avión] ──▶ null',
+          '✓ n1.getSiguiente() ahora apunta a n2.'
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 3: [Tipo Huecos] Crear el puntero auxiliar sin perder cabeza
+      // -----------------------------------------------------------------------
+      {
+        id: 3,
+        modulo: "Listas Enlazadas",
+        tipo: "huecos",
+        titulo: "Crear el puntero auxiliar sin perder cabeza",
+        objetivo: "Declara una variable auxiliar llamada contador del tipo adecuado y haz que apunte al inicio de la lista (cabeza).",
+        pista: "En Java declaramos así: Tipo nombreVariable = referenciaInicial; sin crear un nodo nuevo.",
+        contexto: ["// cabeza apunta al primer vagón de la lista"],
+        plantilla: ["{{0}} {{1}} = {{2}};"],
+        solucion: ["Nodo", "contador", "cabeza"],
+        trampas: ["new Nodo()", "int", "null"],
+        erroresPorTrampa: {
+          "new Nodo()": "¡Cuidado! Con new Nodo() creas un vagón nuevo vacío en memoria en lugar de apuntar a la lista existente (cabeza).",
+          "int": "Error de tipos: contador no va a guardar un número entero (int), sino la referencia a un objeto de tipo Nodo.",
+          "null": "Si inicializas contador en null, no apuntará al primer vagón y el bucle de recorrido nunca podrá empezar."
+        },
+        errorGenerico: "Sigue la sintaxis de declaración en Java: Nodo contador = cabeza;",
+        salidaConsola: [
+          'contador ──▶ [Tren] (mismo inicio que cabeza)',
+          '✓ cabeza permanece protegida para no perder la lista.'
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 4: [Tipo Ordenar] Montar el bucle básico de recorrido
+      // -----------------------------------------------------------------------
+      {
+        id: 4,
+        modulo: "Listas Enlazadas",
+        tipo: "ordenar",
+        titulo: "Montar el bucle básico de recorrido",
+        objetivo: "Ensambla las 4 piezas correctas en orden exacto para recorrer todos los nodos de la lista hasta llegar al final.",
+        pista: "1) Crea el puntero auxiliar en cabeza, 2) abre el while mientras no sea null, 3) avanza al siguiente y 4) cierra la llave.",
+        solucion: [
+          "Nodo contador = cabeza;",
+          "while (contador != null) {",
+          "    contador = contador.getSiguiente();",
+          "}"
+        ],
+        trampas: [
+          "contador++;",
+          "while (cabeza == null) {"
+        ],
+        erroresPorTrampa: {
+          "contador++;": "¡Error de compilación en Java! El operador ++ solo funciona con números (int, double...). Para mover un puntero Nodo usa contador = contador.getSiguiente();",
+          "while (cabeza == null) {": "Condición incorrecta: el bucle debe repetirse mientras el puntero auxiliar NO sea null (contador != null), nunca cuando cabeza sea null."
+        },
+        errorOrden: "El orden lógico debe ser: declarar Nodo contador = cabeza, abrir while (contador != null) {, avanzar contador dentro del bucle y cerrar la llave }.",
+        salidaConsola: [
+          'Iteración 1: contador -> "Tren"',
+          'Iteración 2: contador -> "Avión"',
+          'Iteración 3: contador -> "Coche"',
+          'Fin del bucle: contador == null ✓'
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 5: [Tipo Huecos] El truco de avanzar al siguiente nodo
+      // -----------------------------------------------------------------------
+      {
+        id: 5,
+        modulo: "Listas Enlazadas",
+        tipo: "huecos",
+        titulo: "El truco de avanzar al siguiente nodo",
+        objetivo: "Completa la instrucción clave dentro del bucle que desplaza el puntero auxiliar hacia el siguiente vagón.",
+        pista: "Actualiza contador guardando dentro la referencia que devuelve su propio método getSiguiente().",
+        contexto: ["while (contador != null) {"],
+        plantilla: ["    {{0}} = {{1}};"],
+        contextoDespues: ["}"],
+        solucion: ["contador", "contador.getSiguiente()"],
+        trampas: ["cabeza", "contador++", "contador.getPalabra()"],
+        erroresPorTrampa: {
+          "cabeza": "¡Error grave en listas enlazadas! Si modificas cabeza al recorrer, pierdes para siempre el inicio de la lista.",
+          "contador++": "Error de compilación: en Java no puedes aplicar ++ a un objeto Nodo. Los enlaces se recorren con getSiguiente().",
+          "contador.getPalabra()": "Error de tipos: getPalabra() devuelve un String, pero contador espera una referencia de tipo Nodo (getSiguiente())."
+        },
+        errorGenerico: "Asigna a la variable contador el resultado de llamar a contador.getSiguiente().",
+        salidaConsola: [
+          'contador avanzó: [Tren] ──▶ [Avión]',
+          '✓ Enlace seguido correctamente sin bucle infinito.'
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 6: [Tipo Ordenar] Imprimir y avanzar sin saltarse el primer nodo
+      // -----------------------------------------------------------------------
+      {
+        id: 6,
+        modulo: "Listas Enlazadas",
+        tipo: "ordenar",
+        titulo: "Imprimir y avanzar sin saltarse el primer nodo",
+        objetivo: "Ordena las 5 piezas del puzle para mostrar por pantalla todas las palabras de la lista desde el primer vagón hasta el último.",
+        pista: "Dentro del while, imprime PRIMERO la palabra del nodo actual y avanza al siguiente DESPUÉS.",
+        solucion: [
+          "Nodo contador = cabeza;",
+          "while (contador != null) {",
+          "    System.out.println(contador.getPalabra());",
+          "    contador = contador.getSiguiente();",
+          "}"
+        ],
+        trampas: [
+          "System.out.println(Nodo.getPalabra());"
+        ],
+        erroresPorTrampa: {
+          "System.out.println(Nodo.getPalabra());": "Error de compilación: getPalabra() no es un método estático de la clase Nodo. Debes invocarlo sobre el objeto actual: contador.getPalabra()."
+        },
+        validarOrden: function (lineas) {
+          if (
+            lineas.length === 5 &&
+            lineas[0] === "Nodo contador = cabeza;" &&
+            lineas[1] === "while (contador != null) {" &&
+            lineas[2] === "    contador = contador.getSiguiente();" &&
+            lineas[3] === "    System.out.println(contador.getPalabra());" &&
+            lineas[4] === "}"
+          ) {
+            return {
+              ok: false,
+              indicesError: [2, 3],
+              mensaje: "¡Te saltaste el primer vagón y provocaste un NullPointerException! Si avanzas contador ANTES de imprimir, nunca muestras cabeza y en el último nodo contador valdrá null al llamar a getPalabra()."
+            };
+          }
+          return null; // Delegar a validación estándar
+        },
+        errorOrden: "Orden correcto: 1) crear contador = cabeza, 2) abrir while, 3) imprimir contador.getPalabra(), 4) avanzar con getSiguiente() y 5) cerrar llave }.",
+        salidaConsola: [
+          "Tren",
+          "Avión",
+          "Coche",
+          "✓ Todos los nodos impresos sin saltarse ninguno."
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 7: [Tipo Huecos] Evitar el NullPointerException tras avanzar
+      // -----------------------------------------------------------------------
+      {
+        id: 7,
+        modulo: "Listas Enlazadas",
+        tipo: "huecos",
+        titulo: "Evitar el NullPointerException tras avanzar",
+        objetivo: "Si contador acaba de avanzar y podría valer null, completa la comprobación segura antes de llamar a contador.getAnterior().",
+        pista: "El operador && en Java hace cortocircuito de izquierda a derecha: solo ejecuta la derecha si la izquierda es verdadera.",
+        contexto: ["// Tras avanzar contador, comprobamos de forma segura:"],
+        plantilla: ["if ( {{0}} && contador.getAnterior() == null ) { break; }"],
+        solucion: ["contador != null"],
+        trampas: ["cabeza != null", "contador == null"],
+        erroresPorTrampa: {
+          "cabeza != null": "Error de seguridad: comprobar cabeza no garantiza que contador sea distinto de null tras haber avanzado. Si contador es null, lanzará NullPointerException.",
+          "contador == null": "¡Justo al revés! Si contador == null es true, Java evaluará el lado derecho (contador.getAnterior()) sobre un null y estallará con NullPointerException."
+        },
+        errorGenerico: "Debes verificar contador != null antes de invocar cualquier método sobre contador.",
+        salidaConsola: [
+          "Evaluación en cortocircuito segura (contador != null)",
+          "✓ NullPointerException prevenido con éxito."
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 8: [Tipo Ordenar] Enganchar 3 vagones en cadena (n1 -> n2 -> n3)
+      // -----------------------------------------------------------------------
+      {
+        id: 8,
+        modulo: "Listas Enlazadas",
+        tipo: "ordenar",
+        titulo: "Enganchar 3 vagones en cadena (n1 -> n2 -> n3)",
+        objetivo: "Ordena las 5 piezas para crear tres nodos (n1, n2, n3) y enlazarlos formando la cadena Tren → Avión → Coche.",
+        pista: "En Java debes declarar y crear cada objeto Nodo antes de poder enlazarlo con setSiguiente().",
+        solucion: [
+          'Nodo n1 = new Nodo("Tren");',
+          'Nodo n2 = new Nodo("Avión");',
+          'Nodo n3 = new Nodo("Coche");',
+          "n1.setSiguiente(n2);",
+          "n2.setSiguiente(n3);"
+        ],
+        trampas: [
+          "n1.getSiguiente(n3);"
+        ],
+        erroresPorTrampa: {
+          "n1.getSiguiente(n3);": "Error de compilación: getSiguiente() no recibe parámetros y solo lee el enlace. Para enganchar dos vagones debes usar setSiguiente(...)."
+        },
+        validarOrden: function (lineas) {
+          // Validamos semántica real de Java: cada variable debe declararse antes de enlazarse
+          if (lineas.length !== 5) return null;
+          const idxN1 = lineas.indexOf('Nodo n1 = new Nodo("Tren");');
+          const idxN2 = lineas.indexOf('Nodo n2 = new Nodo("Avión");');
+          const idxN3 = lineas.indexOf('Nodo n3 = new Nodo("Coche");');
+          const idxL1 = lineas.indexOf("n1.setSiguiente(n2);");
+          const idxL2 = lineas.indexOf("n2.setSiguiente(n3);");
+
+          if ([idxN1, idxN2, idxN3, idxL1, idxL2].includes(-1)) return null;
+
+          const errores = [];
+          if (idxL1 < idxN1 || idxL1 < idxN2) errores.push(idxL1);
+          if (idxL2 < idxN2 || idxL2 < idxN3) errores.push(idxL2);
+
+          if (errores.length > 0) {
+            return {
+              ok: false,
+              indicesError: errores,
+              mensaje: "Error de compilación en Java (cannot find symbol): estás intentando enlazar con setSiguiente() un vagón que todavía no ha sido creado en líneas anteriores."
+            };
+          }
+          return { ok: true };
+        },
+        errorOrden: "Crea primero los tres vagones (n1, n2 y n3) y después enlaza n1.setSiguiente(n2) y n2.setSiguiente(n3).",
+        salidaConsola: [
+          '[Tren] ──▶ [Avión] ──▶ [Coche] ──▶ null',
+          '✓ Cadena de 3 nodos construida correctamente.'
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 9: [Tipo Ordenar] Insertar un nodo nuevo al principio (cabeza)
+      // -----------------------------------------------------------------------
+      {
+        id: 9,
+        modulo: "Listas Enlazadas",
+        tipo: "ordenar",
+        titulo: "Insertar un nodo nuevo al principio (cabeza)",
+        objetivo: 'Ordena las 3 piezas clave en el orden exacto para colocar "Barco" delante de cabeza sin perder el resto de la lista.',
+        pista: "Piensa como un tren: primero engancha el vagón nuevo a la cabeza actual, y solo después mueve el cartel de cabeza al vagón nuevo.",
+        solucion: [
+          'Nodo nuevo = new Nodo("Barco");',
+          "nuevo.setSiguiente(cabeza);",
+          "cabeza = nuevo;"
+        ],
+        trampas: [
+          "cabeza.setSiguiente(nuevo);"
+        ],
+        erroresPorTrampa: {
+          "cabeza.setSiguiente(nuevo);": "¡Error lógico! Eso sobrescribe el siguiente de la cabeza antigua (rompiendo el enlace con el resto de la lista) en vez de insertar nuevo al principio."
+        },
+        validarOrden: function (lineas) {
+          if (
+            lineas.length === 3 &&
+            lineas[0] === 'Nodo nuevo = new Nodo("Barco");' &&
+            lineas[1] === "cabeza = nuevo;" &&
+            lineas[2] === "nuevo.setSiguiente(cabeza);"
+          ) {
+            return {
+              ok: false,
+              indicesError: [1, 2],
+              mensaje: "¡Perdiste toda la lista original! Si ejecutas cabeza = nuevo antes de nuevo.setSiguiente(cabeza), pierdes la referencia a los vagones antiguos y nuevo acaba apuntándose a sí mismo en un bucle infinito."
+            };
+          }
+          if (lineas.length > 0 && lineas[0] !== 'Nodo nuevo = new Nodo("Barco");') {
+            return {
+              ok: false,
+              indicesError: [0],
+              mensaje: 'Error de compilación: primero debes crear el nodo nuevo con Nodo nuevo = new Nodo("Barco"); antes de usarlo.'
+            };
+          }
+          return null;
+        },
+        errorOrden: 'Orden exacto obligatorio: 1) crear nuevo, 2) enganchar nuevo.setSiguiente(cabeza) y 3) actualizar cabeza = nuevo.',
+        salidaConsola: [
+          'cabeza ──▶ [Barco] ──▶ [Tren] ──▶ [Avión]',
+          '✓ Inserción al inicio completada sin perder enlaces.'
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // RETO 10: [Tipo Ordenar - Reto Final] Contar cuántos vagones tiene la lista
+      // -----------------------------------------------------------------------
+      {
+        id: 10,
+        modulo: "Listas Enlazadas",
+        tipo: "ordenar",
+        titulo: "Reto Final: Contar cuántos vagones tiene la lista",
+        objetivo: "Ensambla las 7 piezas del cuerpo del método contarNodos(Nodo cabeza) para contar todos los nodos y devolver el total.",
+        pista: "Inicializa total en 0 y contador en cabeza. Dentro del while suma total++ y avanza al siguiente. Al cerrar el bucle, haz return total;",
+        envolturaInicio: "public int contarNodos(Nodo cabeza) {",
+        envolturaFin: "}",
+        solucion: [
+          "int total = 0;",
+          "Nodo contador = cabeza;",
+          "while (contador != null) {",
+          "    total++;",
+          "    contador = contador.getSiguiente();",
+          "}",
+          "return total;"
+        ],
+        trampas: [
+          "return contador;"
+        ],
+        erroresPorTrampa: {
+          "return contador;": "Error de tipos en Java: el método declara devolver un int (public int), pero contador es de tipo Nodo (y al salir del while vale null). Debes devolver total."
+        },
+        validarOrden: function (lineas) {
+          if (lineas.length !== 7) return null;
+
+          // Detectar return total; metido dentro del bucle while
+          const idxWhile = lineas.indexOf("while (contador != null) {");
+          const idxClose = lineas.indexOf("}");
+          const idxReturn = lineas.indexOf("return total;");
+          if (idxWhile !== -1 && idxClose !== -1 && idxReturn > idxWhile && idxReturn < idxClose) {
+            return {
+              ok: false,
+              indicesError: [idxReturn],
+              mensaje: "¡Ojo! Colocaste return total; dentro del bucle while: el método terminaría en la primera vuelta sin contar el resto de vagones."
+            };
+          }
+
+          // Permitimos permutaciones 100% equivalentes en Java:
+          // - Posiciones 0 y 1: int total = 0; y Nodo contador = cabeza; en cualquier orden
+          // - Posición 2: while (contador != null) {
+          // - Posiciones 3 y 4: total++; y contador = contador.getSiguiente(); en cualquier orden
+          // - Posición 5: }
+          // - Posición 6: return total;
+          const initSet = new Set([lineas[0], lineas[1]]);
+          const bodySet = new Set([lineas[3], lineas[4]]);
+          const initOk = initSet.has("int total = 0;") && initSet.has("Nodo contador = cabeza;");
+          const whileOk = lineas[2] === "while (contador != null) {";
+          const bodyOk = bodySet.has("    total++;") && bodySet.has("    contador = contador.getSiguiente();");
+          const closeOk = lineas[5] === "}";
+          const retOk = lineas[6] === "return total;";
+
+          if (initOk && whileOk && bodyOk && closeOk && retOk) {
+            return { ok: true };
+          }
+          return null;
+        },
+        errorOrden: "Estructura esperada: 1) inicializar total = 0 y contador = cabeza, 2) abrir while (contador != null) {, 3) incrementar total++ y avanzar contador dentro del bucle, 4) cerrar } y 5) return total; al final.",
+        salidaConsola: [
+          'contarNodos(cabeza) => 3',
+          '🏆 ¡Reto Final superado! Método compilado y verificado.'
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       MOTOR DE AUDIO (WEB AUDIO API — SIN DEPENDENCIAS, COMPATIBLE iOS SAFARI)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      try {
+        muted = localStorage.getItem("nodomaster_muted") === "1";
+      } catch (e) {}
+
+      function ensureCtx() {
+        if (muted) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, duration, type = "sine", vol = 0.11, delay = 0) {
+        const audio = ensureCtx();
+        if (!audio) return;
+        const now = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isMuted: () => muted,
+        toggle: () => {
+          muted = !muted;
+          try { localStorage.setItem("nodomaster_muted", muted ? "1" : "0"); } catch (e) {}
+          if (!muted) tone(587.33, 0.09, "triangle", 0.09);
+          return muted;
+        },
+        snap: () => {
+          tone(520, 0.06, "triangle", 0.10, 0);
+          tone(740, 0.07, "sine", 0.08, 0.03);
+        },
+        remove: () => {
+          tone(420, 0.06, "sine", 0.08, 0);
+          tone(300, 0.07, "sine", 0.07, 0.03);
+        },
+        move: () => {
+          tone(480, 0.05, "triangle", 0.07, 0);
+        },
+        success: () => {
+          tone(523.25, 0.12, "triangle", 0.11, 0);
+          tone(659.25, 0.12, "triangle", 0.11, 0.08);
+          tone(783.99, 0.18, "triangle", 0.12, 0.16);
+          tone(1046.5, 0.28, "sine", 0.12, 0.24);
+        },
+        error: () => {
+          tone(220, 0.14, "sawtooth", 0.08, 0);
+          tone(175, 0.22, "sawtooth", 0.08, 0.12);
+        },
+        victory: () => {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.10, 0.20, 0.30, 0.44, 0.56];
+          notes.forEach((n, i) => tone(n, 0.22, "triangle", 0.12, times[i]));
+        },
+        gameover: () => {
+          tone(330, 0.18, "sawtooth", 0.08, 0);
+          tone(277, 0.18, "sawtooth", 0.08, 0.17);
+          tone(220, 0.35, "sawtooth", 0.09, 0.34);
+        }
+      };
+    })();
+
+    /* =========================================================================
+       UTILIDADES: ESCAPADO HTML, RESALTADO JAVA Y SHUFFLE
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightJava(code) {
+      const escaped = String(code)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      const tokenRegex = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|\b(public|private|protected|class|static|void|int|boolean|while|for|if|else|return|new|break|continue)\b|\b(null|true|false|\d+)\b|\b(Nodo|String|System)\b|\b([a-z][A-Za-z0-9_]*)(?=\s*\()|(!=|==|&amp;&amp;|\|\||\+\+|--|=)/gm;
+
+      return escaped.replace(tokenRegex, (match, comment, str, kw, lit, cls, method, op) => {
+        if (comment) return `<span class="tok-comment">${comment}</span>`;
+        if (str) return `<span class="tok-string">${str}</span>`;
+        if (kw) return `<span class="tok-keyword">${kw}</span>`;
+        if (lit) return `<span class="tok-literal">${lit}</span>`;
+        if (cls) return `<span class="tok-class">${cls}</span>`;
+        if (method) return `<span class="tok-method">${method}</span>`;
+        if (op) return `<span class="tok-op">${op}</span>`;
+        return match;
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       ESTADO GLOBAL DEL JUEGO
+       ========================================================================= */
+    const MAX_VIDAS = 5;
+
+    const state = {
+      screen: "start",          // "start" | "game" | "result"
+      filter: "todos",          // "todos" | "huecos" | "ordenar"
+      orderMode: "progresivo",  // "progresivo" | "aleatorio"
+
+      deck: [],                 // Lista de ejercicios de la partida actual
+      currentIdx: 0,
+      lives: MAX_VIDAS,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      solvedCount: 0,
+      bestScore: 0,
+
+      // Estado del reto actual
+      pieces: [],               // [{ uid, text, isTrap }]
+      slots: [],                // Para "huecos": array de uid | null
+      activeSlot: 0,            // Hueco seleccionado en "huecos"
+      placedOrder: [],          // Para "ordenar": array de uid
+      errorIndices: [],         // Índices resaltados en rojo
+      solvedCurrent: false,
+      gameOverPending: false,
+      hintOpen: false
+    };
+
+    try {
+      state.bestScore = parseInt(localStorage.getItem("nodomaster_best_score") || "0", 10) || 0;
+    } catch (e) {}
+
+    /* =========================================================================
+       REFERENCIAS AL DOM
+       ========================================================================= */
+    const dom = {
+      btnHome: document.getElementById("btnHome"),
+      brandMini: document.getElementById("brandMini"),
+      retoPill: document.getElementById("retoPill"),
+      hudLivesWrap: document.getElementById("hudLivesWrap"),
+      heartsBar: document.getElementById("heartsBar"),
+      scoreChip: document.getElementById("scoreChip"),
+      streakChip: document.getElementById("streakChip"),
+      btnSound: document.getElementById("btnSound"),
+      progressTrack: document.getElementById("progressTrack"),
+      progressFill: document.getElementById("progressFill"),
+
+      screenStart: document.getElementById("screenStart"),
+      screenGame: document.getElementById("screenGame"),
+      screenResult: document.getElementById("screenResult"),
+      bottomBar: document.getElementById("bottomBar"),
+
+      recordStrip: document.getElementById("recordStrip"),
+      recordValue: document.getElementById("recordValue"),
+      selectedCountBadge: document.getElementById("selectedCountBadge"),
+      startFilterGrid: document.getElementById("startFilterGrid"),
+      startOrderGrid: document.getElementById("startOrderGrid"),
+      btnStartGame: document.getElementById("btnStartGame"),
+
+      typeBadge: document.getElementById("typeBadge"),
+      btnHint: document.getElementById("btnHint"),
+      challengeTitle: document.getElementById("challengeTitle"),
+      challengeDesc: document.getElementById("challengeDesc"),
+      hintBox: document.getElementById("hintBox"),
+
+      ideCard: document.getElementById("ideCard"),
+      ideCounter: document.getElementById("ideCounter"),
+      ideBody: document.getElementById("ideBody"),
+      feedbackPanel: document.getElementById("feedbackPanel"),
+      feedbackHead: document.getElementById("feedbackHead"),
+      feedbackMsg: document.getElementById("feedbackMsg"),
+      consoleBox: document.getElementById("consoleBox"),
+      bankTip: document.getElementById("bankTip"),
+      pieceBank: document.getElementById("pieceBank"),
+
+      btnClear: document.getElementById("btnClear"),
+      btnRun: document.getElementById("btnRun"),
+
+      resultCard: document.getElementById("resultCard"),
+      resultEmoji: document.getElementById("resultEmoji"),
+      resultTitle: document.getElementById("resultTitle"),
+      resultRank: document.getElementById("resultRank"),
+      resultSubtitle: document.getElementById("resultSubtitle"),
+      resScore: document.getElementById("resScore"),
+      resProgress: document.getElementById("resProgress"),
+      resStreak: document.getElementById("resStreak"),
+      btnRetry: document.getElementById("btnRetry"),
+      btnPlayRandom: document.getElementById("btnPlayRandom"),
+      btnBackMenu: document.getElementById("btnBackMenu"),
+      confettiLayer: document.getElementById("confettiLayer")
+    };
+
+    /* =========================================================================
+       GESTIÓN DE TAMAÑO DE LETRA (A- / A / A+ / A++) CON localStorage
+       ========================================================================= */
+    function applyFontSize(sizeKey) {
+      const valid = ["sm", "md", "lg", "xl"].includes(sizeKey) ? sizeKey : "md";
+      document.documentElement.setAttribute("data-font", valid);
+      try { localStorage.setItem("nodomaster_font_size", valid); } catch (e) {}
+      document.querySelectorAll(".font-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.fontSize === valid);
+      });
+    }
+
+    function initFontControls() {
+      let saved = "md";
+      try { saved = localStorage.getItem("nodomaster_font_size") || "md"; } catch (e) {}
+      applyFontSize(saved);
+
+      document.querySelectorAll(".font-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyFontSize(btn.dataset.fontSize);
+          SoundFX.move();
+        });
+      });
+    }
+
+    /* =========================================================================
+       SINCRONIZACIÓN DE FILTROS Y PESTAÑAS DE MECÁNICA DUAL
+       ========================================================================= */
+    function getFilteredExercises(filter) {
+      if (filter === "huecos") return BANCO_EJERCICIOS.filter(e => e.tipo === "huecos");
+      if (filter === "ordenar") return BANCO_EJERCICIOS.filter(e => e.tipo === "ordenar");
+      return BANCO_EJERCICIOS.slice();
+    }
+
+    function syncFilterUI() {
+      const count = getFilteredExercises(state.filter).length;
+      dom.selectedCountBadge.textContent = `${count} ${count === 1 ? "reto" : "retos"}`;
+
+      dom.startFilterGrid.querySelectorAll(".seg-option").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.filter === state.filter);
+      });
+
+      document.querySelectorAll(".mode-tab-mini").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.tabFilter === state.filter);
+      });
+
+      dom.startOrderGrid.querySelectorAll(".seg-option").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.order === state.orderMode);
+      });
+
+      if (state.bestScore > 0) {
+        dom.recordStrip.classList.remove("hidden");
+        dom.recordValue.textContent = `${state.bestScore} pts`;
+      } else {
+        dom.recordStrip.classList.add("hidden");
+      }
+    }
+
+    /* =========================================================================
+       CAMBIO DE PANTALLAS Y HUD SUPERIOR
+       ========================================================================= */
+    function showScreen(name) {
+      state.screen = name;
+      dom.screenStart.classList.toggle("active", name === "start");
+      dom.screenGame.classList.toggle("active", name === "game");
+      dom.screenResult.classList.toggle("active", name === "result");
+
+      const inGame = name === "game";
+      dom.bottomBar.classList.toggle("visible", inGame);
+      dom.brandMini.classList.toggle("hidden", inGame);
+      dom.retoPill.classList.toggle("hidden", !inGame);
+      dom.hudLivesWrap.classList.toggle("hidden", !inGame);
+      dom.scoreChip.classList.toggle("hidden", !inGame);
+      dom.streakChip.classList.toggle("hidden", !inGame);
+      dom.progressTrack.classList.toggle("hidden", !inGame);
+
+      if (name === "start") {
+        syncFilterUI();
+      }
+    }
+
+    function renderHUD(animateLostHeartIndex = -1) {
+      const total = state.deck.length || 1;
+      const currentNum = Math.min(state.currentIdx + 1, total);
+      dom.retoPill.textContent = `Reto ${currentNum}/${total}`;
+      dom.scoreChip.textContent = `⭐ ${state.score}`;
+      dom.streakChip.textContent = `🔥 ${state.streak}`;
+      dom.streakChip.classList.toggle("streak-hot", state.streak >= 2);
+
+      let heartsHtml = "";
+      for (let i = 0; i < MAX_VIDAS; i++) {
+        const isLost = i >= state.lives;
+        const breaking = i === animateLostHeartIndex ? " breaking" : "";
+        heartsHtml += `<span class="heart-item${isLost ? " lost" : ""}${breaking}">${isLost ? "🖤" : "❤️"}</span>`;
+      }
+      dom.heartsBar.innerHTML = heartsHtml;
+
+      const pct = Math.round((state.solvedCount / total) * 100);
+      dom.progressFill.style.width = `${pct}%`;
+    }
+
+    /* =========================================================================
+       INICIO DE PARTIDA Y CARGA DE RETO
+       ========================================================================= */
+    function startGame() {
+      const filtered = getFilteredExercises(state.filter);
+      state.deck = state.orderMode === "aleatorio" ? shuffleArray(filtered) : filtered;
+      state.currentIdx = 0;
+      state.lives = MAX_VIDAS;
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.solvedCount = 0;
+      state.gameOverPending = false;
+      dom.confettiLayer.innerHTML = "";
+
+      showScreen("game");
+      loadChallenge(0);
+    }
+
+    function getCurrentChallenge() {
+      return state.deck[state.currentIdx];
+    }
+
+    function loadChallenge(index) {
+      state.currentIdx = index;
+      const ej = getCurrentChallenge();
+
+      // Construir lista de piezas (solución + trampas) con UIDs únicos
+      const rawPieces = [
+        ...ej.solucion.map(text => ({ text, isTrap: false })),
+        ...(ej.trampas || []).map(text => ({ text, isTrap: true }))
+      ].map((p, idx) => ({ ...p, uid: `p_${ej.id}_${idx}` }));
+
+      // Barajar piezas asegurando que en "ordenar" no salgan ya ordenadas por azar
+      let shuffled = shuffleArray(rawPieces);
+      if (ej.tipo === "ordenar" && ej.solucion.length >= 2) {
+        const isAlreadyOrdered = shuffled
+          .filter(p => !p.isTrap)
+          .every((p, i) => p.text === ej.solucion[i]);
+        if (isAlreadyOrdered) {
+          shuffled = shuffleArray(rawPieces);
+        }
+      }
+
+      state.pieces = shuffled;
+      state.slots = ej.tipo === "huecos" ? new Array(ej.solucion.length).fill(null) : [];
+      state.activeSlot = 0;
+      state.placedOrder = [];
+      state.errorIndices = [];
+      state.solvedCurrent = false;
+      state.gameOverPending = false;
+      state.hintOpen = false;
+
+      // Render cabecera del reto
+      dom.typeBadge.className = `type-badge ${ej.tipo}`;
+      dom.typeBadge.textContent = ej.tipo === "huecos"
+        ? "🧩 Tipo A · Rellenar Huecos"
+        : "🧱 Tipo B · Ordenar Bloques";
+
+      dom.challengeTitle.textContent = `${ej.id}. ${ej.titulo}`;
+      dom.challengeDesc.textContent = ej.objetivo;
+      dom.hintBox.textContent = `💡 ${ej.pista}`;
+      dom.hintBox.classList.remove("visible");
+
+      dom.ideCard.className = "ide-card";
+      hideFeedback();
+      renderHUD();
+      renderBoard();
+      renderBank();
+      updateBottomButtons();
+
+      // Llevar el scroll arriba suavemente al cambiar de reto
+      dom.screenGame.scrollTop = 0;
+    }
+
+    function getPieceByUid(uid) {
+      return state.pieces.find(p => p.uid === uid) || null;
+    }
+
+    /* =========================================================================
+       RENDER DEL TABLERO IDE (SOPORTA TIPO A "huecos" Y TIPO B "ordenar")
+       ========================================================================= */
+    function renderBoard() {
+      const ej = getCurrentChallenge();
+      if (!ej) return;
+
+      if (ej.tipo === "huecos") {
+        const filledCount = state.slots.filter(Boolean).length;
+        dom.ideCounter.textContent = `Huecos: ${filledCount}/${ej.solucion.length}`;
+
+        let html = "";
+        if (ej.contexto && ej.contexto.length) {
+          ej.contexto.forEach(line => {
+            html += `<div class="code-context-line">${highlightJava(line)}</div>`;
+          });
+        }
+
+        ej.plantilla.forEach(line => {
+          html += `<div class="hueco-line">`;
+          // Dividir por {{0}}, {{1}}, etc.
+          const parts = line.split(/(\{\{\d+\}\})/g);
+          parts.forEach(part => {
+            const m = part.match(/^\{\{(\d+)\}\}$/);
+            if (m) {
+              const slotIdx = parseInt(m[1], 10);
+              const uid = state.slots[slotIdx];
+              const piece = uid ? getPieceByUid(uid) : null;
+              const isErr = state.errorIndices.includes(slotIdx);
+              const isTarget = !piece && state.activeSlot === slotIdx && !state.solvedCurrent;
+
+              let cls = "code-slot";
+              if (piece) {
+                cls += " filled";
+                if (state.solvedCurrent) cls += " is-correct";
+                else if (isErr) cls += " is-error";
+              } else {
+                cls += " empty";
+                if (isTarget) cls += " is-target";
+              }
+
+              const content = piece ? highlightJava(piece.text) : "[ ___ ]";
+              html += `<button type="button" class="${cls}" data-slot-idx="${slotIdx}" aria-label="Hueco ${slotIdx + 1}">${content}</button>`;
+            } else if (part.length > 0) {
+              html += `<span class="code-static-seg">${highlightJava(part)}</span>`;
+            }
+          });
+          html += `</div>`;
+        });
+
+        if (ej.contextoDespues && ej.contextoDespues.length) {
+          ej.contextoDespues.forEach(line => {
+            html += `<div class="code-context-line">${highlightJava(line)}</div>`;
+          });
+        }
+
+        dom.ideBody.innerHTML = html;
+      } else {
+        // TIPO B: ORDENAR BLOQUES
+        dom.ideCounter.textContent = `Piezas: ${state.placedOrder.length}/${ej.solucion.length}`;
+
+        let html = "";
+        if (ej.envolturaInicio) {
+          html += `<div class="code-wrapper-line">${highlightJava(ej.envolturaInicio)}</div>`;
+        }
+
+        const hasItems = state.placedOrder.length > 0;
+        html += `<div id="assemblyBoard" class="assembly-board${hasItems ? " has-items" : ""}">`;
+
+        if (!hasItems) {
+          html += `
+            <div class="board-placeholder">
+              <span style="font-size:24px;">🧱</span>
+              <span>Toca las piezas del banco inferior en el orden correcto para ensamblar el método</span>
+            </div>
+          `;
+        } else {
+          state.placedOrder.forEach((uid, idx) => {
+            const piece = getPieceByUid(uid);
+            if (!piece) return;
+            const isErr = state.errorIndices.includes(idx);
+            let cls = "placed-block";
+            if (state.solvedCurrent) cls += " is-correct";
+            else if (isErr) cls += " is-error";
+
+            const disableControls = state.solvedCurrent || state.gameOverPending;
+
+            html += `
+              <div class="${cls}" data-placed-idx="${idx}" data-uid="${uid}">
+                <span class="drag-handle" data-drag-idx="${idx}" title="Arrastrar para reordenar" aria-label="Arrastrar">⋮⋮</span>
+                <span class="line-num">${idx + 1}</span>
+                <div class="block-code">${highlightJava(piece.text)}</div>
+                <div class="block-actions">
+                  <button type="button" class="mini-ctrl" data-action="up" data-idx="${idx}" ${idx === 0 || disableControls ? "disabled" : ""} aria-label="Subir pieza">⬆️</button>
+                  <button type="button" class="mini-ctrl" data-action="down" data-idx="${idx}" ${idx === state.placedOrder.length - 1 || disableControls ? "disabled" : ""} aria-label="Bajar pieza">⬇️</button>
+                  <button type="button" class="mini-ctrl del" data-action="remove" data-idx="${idx}" ${disableControls ? "disabled" : ""} aria-label="Quitar pieza">✖️</button>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        html += `</div>`;
+
+        if (ej.envolturaFin) {
+          html += `<div class="code-wrapper-line">${highlightJava(ej.envolturaFin)}</div>`;
+        }
+
+        dom.ideBody.innerHTML = html;
+      }
+    }
+
+    /* =========================================================================
+       RENDER DEL BANCO DE PIEZAS
+       ========================================================================= */
+    function renderBank() {
+      const ej = getCurrentChallenge();
+      if (!ej) return;
+
+      const usedUids = new Set(ej.tipo === "huecos" ? state.slots.filter(Boolean) : state.placedOrder);
+      dom.bankTip.textContent = ej.tipo === "huecos"
+        ? "Toca una pieza para encajarla"
+        : "Toca para añadir al tablero";
+
+      dom.pieceBank.className = ej.tipo === "huecos" ? "bank-grid-huecos" : "bank-grid-ordenar";
+
+      let html = "";
+      state.pieces.forEach(p => {
+        const used = usedUids.has(p.uid);
+        const typeCls = ej.tipo === "huecos" ? "type-hueco" : "type-bloque";
+        html += `
+          <button type="button"
+            class="puzzle-piece ${typeCls}${used ? " used" : ""}"
+            data-bank-uid="${p.uid}"
+            ${used || state.solvedCurrent || state.gameOverPending ? "disabled" : ""}>
+            ${highlightJava(p.text)}
+          </button>
+        `;
+      });
+
+      dom.pieceBank.innerHTML = html;
+    }
+
+    function updateBottomButtons() {
+      if (state.gameOverPending) {
+        dom.btnClear.classList.add("hidden");
+        dom.btnRun.className = "btn-primary btn-rose";
+        dom.btnRun.textContent = "💀 VER GAME OVER";
+      } else if (state.solvedCurrent) {
+        dom.btnClear.classList.add("hidden");
+        dom.btnRun.className = "btn-primary btn-sky";
+        const isLast = state.currentIdx >= state.deck.length - 1;
+        dom.btnRun.textContent = isLast ? "🏆 VER RESULTADOS FINALES" : "SIGUIENTE RETO ➡️";
+      } else {
+        dom.btnClear.classList.remove("hidden");
+        dom.btnRun.className = "btn-primary";
+        dom.btnRun.textContent = "▶ COMPILAR Y EJECUTAR (RUN)";
+      }
+    }
+
+    /* =========================================================================
+       INTERACCIONES TÁCTILES (HUECOS Y ORDENAR)
+       ========================================================================= */
+    function clearTransientErrors() {
+      if (state.errorIndices.length > 0) {
+        state.errorIndices = [];
+        dom.ideCard.classList.remove("state-error");
+      }
+      if (dom.feedbackPanel.classList.contains("warn")) {
+        hideFeedback();
+      }
+    }
+
+    function handleBankTap(uid) {
+      if (state.solvedCurrent || state.gameOverPending) return;
+      const ej = getCurrentChallenge();
+      clearTransientErrors();
+
+      if (ej.tipo === "huecos") {
+        // Encajar en el hueco activo si está vacío, o en el primer hueco libre
+        let targetIdx = (state.activeSlot >= 0 && state.slots[state.activeSlot] === null)
+          ? state.activeSlot
+          : state.slots.findIndex(s => s === null);
+
+        if (targetIdx === -1) {
+          showFeedback("warn", "Todos los huecos están llenos", "Toca cualquier pieza colocada en el código para devolverla al banco o pulsa COMPILAR Y EJECUTAR.");
+          return;
+        }
+
+        state.slots[targetIdx] = uid;
+        const nextEmpty = state.slots.findIndex(s => s === null);
+        state.activeSlot = nextEmpty !== -1 ? nextEmpty : targetIdx;
+        SoundFX.snap();
+      } else {
+        if (state.placedOrder.includes(uid)) return;
+        state.placedOrder.push(uid);
+        SoundFX.snap();
+      }
+
+      renderBoard();
+      renderBank();
+    }
+
+    function handleSlotTap(slotIdx) {
+      if (state.solvedCurrent || state.gameOverPending) return;
+      clearTransientErrors();
+
+      if (state.slots[slotIdx] !== null) {
+        // Devolver pieza al banco
+        state.slots[slotIdx] = null;
+        state.activeSlot = slotIdx;
+        SoundFX.remove();
+      } else {
+        // Seleccionar este hueco como destino prioritario
+        state.activeSlot = slotIdx;
+        SoundFX.move();
+      }
+
+      renderBoard();
+      renderBank();
+    }
+
+    function handleBlockAction(action, idx) {
+      if (state.solvedCurrent || state.gameOverPending) return;
+      clearTransientErrors();
+
+      if (action === "up" && idx > 0) {
+        [state.placedOrder[idx - 1], state.placedOrder[idx]] = [state.placedOrder[idx], state.placedOrder[idx - 1]];
+        SoundFX.move();
+      } else if (action === "down" && idx < state.placedOrder.length - 1) {
+        [state.placedOrder[idx + 1], state.placedOrder[idx]] = [state.placedOrder[idx], state.placedOrder[idx + 1]];
+        SoundFX.move();
+      } else if (action === "remove") {
+        state.placedOrder.splice(idx, 1);
+        SoundFX.remove();
+      }
+
+      renderBoard();
+      renderBank();
+    }
+
+    function clearBoard() {
+      if (state.solvedCurrent || state.gameOverPending) return;
+      const ej = getCurrentChallenge();
+      if (ej.tipo === "huecos") {
+        state.slots = new Array(ej.solucion.length).fill(null);
+        state.activeSlot = 0;
+      } else {
+        state.placedOrder = [];
+      }
+      state.errorIndices = [];
+      dom.ideCard.classList.remove("state-error");
+      hideFeedback();
+      SoundFX.remove();
+      renderBoard();
+      renderBank();
+    }
+
+    /* =========================================================================
+       ARRASTRAR PARA REORDENAR EN TIPO B (POINTER EVENTS COMPATIBLE iOS SAFARI)
+       ========================================================================= */
+    let dragState = null;
+
+    dom.ideBody.addEventListener("pointerdown", (e) => {
+      const handle = e.target.closest(".drag-handle");
+      if (!handle || state.solvedCurrent || state.gameOverPending) return;
+
+      const idx = parseInt(handle.dataset.dragIdx, 10);
+      const card = handle.closest(".placed-block");
+      if (!card || isNaN(idx)) return;
+
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+
+      dragState = {
+        pointerId: e.pointerId,
+        fromIdx: idx,
+        toIdx: idx,
+        startY: e.clientY,
+        card: card
+      };
+      card.classList.add("is-dragging");
+      SoundFX.move();
+    });
+
+    dom.ideBody.addEventListener("pointermove", (e) => {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      e.preventDefault();
+
+      const dy = e.clientY - dragState.startY;
+      dragState.card.style.transform = `translateY(${dy}px) scale(1.02)`;
+
+      const cards = Array.from(dom.ideBody.querySelectorAll(".placed-block"));
+      cards.forEach(c => c.classList.remove("drop-before", "drop-after"));
+
+      let targetIdx = dragState.fromIdx;
+      for (let i = 0; i < cards.length; i++) {
+        const rect = cards[i].getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        if (e.clientY < midY) {
+          targetIdx = i;
+          if (i !== dragState.fromIdx) cards[i].classList.add("drop-before");
+          break;
+        }
+        targetIdx = i;
+      }
+      if (cards.length > 0) {
+        const lastRect = cards[cards.length - 1].getBoundingClientRect();
+        if (e.clientY >= lastRect.top + lastRect.height / 2 && targetIdx !== dragState.fromIdx) {
+          cards[cards.length - 1].classList.add("drop-after");
+        }
+      }
+      dragState.toIdx = targetIdx;
+    });
+
+    function finishDrag(e) {
+      if (!dragState || (e && e.pointerId !== dragState.pointerId)) return;
+      const { fromIdx, toIdx, card } = dragState;
+      card.classList.remove("is-dragging");
+      card.style.transform = "";
+      dom.ideBody.querySelectorAll(".placed-block").forEach(c => c.classList.remove("drop-before", "drop-after"));
+      dragState = null;
+
+      if (fromIdx !== toIdx && toIdx >= 0 && toIdx < state.placedOrder.length) {
+        const [moved] = state.placedOrder.splice(fromIdx, 1);
+        state.placedOrder.splice(toIdx, 0, moved);
+        clearTransientErrors();
+        SoundFX.snap();
+        renderBoard();
+      }
+    }
+
+    dom.ideBody.addEventListener("pointerup", finishDrag);
+    dom.ideBody.addEventListener("pointercancel", finishDrag);
+
+    /* =========================================================================
+       COMPILACIÓN Y VERIFICACIÓN DEL PUZLE (BOTÓN RUN)
+       ========================================================================= */
+    function compileAndRun() {
+      if (state.gameOverPending) {
+        showFinalResult(false);
+        return;
+      }
+
+      if (state.solvedCurrent) {
+        if (state.currentIdx < state.deck.length - 1) {
+          loadChallenge(state.currentIdx + 1);
+        } else {
+          showFinalResult(true);
+        }
+        return;
+      }
+
+      const ej = getCurrentChallenge();
+      if (ej.tipo === "huecos") {
+        verifyHuecos(ej);
+      } else {
+        verifyOrdenar(ej);
+      }
+    }
+
+    function verifyHuecos(ej) {
+      // Comprobar si faltan huecos por rellenar (aviso suave sin quitar vida)
+      const emptyIdx = state.slots.findIndex(s => s === null);
+      if (emptyIdx !== -1) {
+        state.activeSlot = emptyIdx;
+        renderBoard();
+        showFeedback("warn", "Faltan huecos por completar", "Rellena todos los huecos [ ___ ] antes de compilar y ejecutar el código.");
+        SoundFX.move();
+        return;
+      }
+
+      const errorIndices = [];
+      let trapExplanation = null;
+
+      state.slots.forEach((uid, i) => {
+        const piece = getPieceByUid(uid);
+        if (!piece || piece.text !== ej.solucion[i]) {
+          errorIndices.push(i);
+          if (piece && ej.erroresPorTrampa && ej.erroresPorTrampa[piece.text] && !trapExplanation) {
+            trapExplanation = ej.erroresPorTrampa[piece.text];
+          }
+        }
+      });
+
+      if (errorIndices.length === 0) {
+        handleCorrectAnswer(ej);
+      } else {
+        const msg = trapExplanation || ej.errorGenerico || "Revisa las piezas subrayadas en rojo y vuelve a intentarlo.";
+        handleWrongAnswer(errorIndices, msg);
+      }
+    }
+
+    function verifyOrdenar(ej) {
+      if (state.placedOrder.length === 0) {
+        showFeedback("warn", "Tablero vacío", "Toca las piezas del banco inferior para ensamblar el método antes de compilar.");
+        SoundFX.move();
+        return;
+      }
+
+      const placedPieces = state.placedOrder.map(uid => getPieceByUid(uid));
+      const placedTexts = placedPieces.map(p => p.text);
+
+      // 1. Verificar primero si incluyó alguna pieza trampa
+      const trapIndices = [];
+      let trapMsg = null;
+      placedPieces.forEach((p, idx) => {
+        if (p.isTrap) {
+          trapIndices.push(idx);
+          if (!trapMsg && ej.erroresPorTrampa && ej.erroresPorTrampa[p.text]) {
+            trapMsg = ej.erroresPorTrampa[p.text];
+          }
+        }
+      });
+
+      if (trapIndices.length > 0) {
+        handleWrongAnswer(
+          trapIndices,
+          trapMsg || "Has incluido una pieza trampa que provoca un error en Java. Retírala con ✖️."
+        );
+        return;
+      }
+
+      // 2. Comprobar validador personalizado si el ejercicio lo define
+      if (typeof ej.validarOrden === "function") {
+        const customRes = ej.validarOrden(placedTexts);
+        if (customRes) {
+          if (customRes.ok) {
+            handleCorrectAnswer(ej);
+            return;
+          } else {
+            handleWrongAnswer(customRes.indicesError || [0], customRes.mensaje);
+            return;
+          }
+        }
+      }
+
+      // 3. Validación estándar línea a línea contra solucion
+      const errorIndices = [];
+      const maxLen = Math.max(placedTexts.length, ej.solucion.length);
+      for (let i = 0; i < placedTexts.length; i++) {
+        if (placedTexts[i] !== ej.solucion[i]) {
+          errorIndices.push(i);
+        }
+      }
+
+      if (placedTexts.length === ej.solucion.length && errorIndices.length === 0) {
+        handleCorrectAnswer(ej);
+        return;
+      }
+
+      // Explicación clara si faltan piezas o el orden no coincide
+      let msg = ej.errorOrden || "El orden de las instrucciones no es correcto.";
+      if (placedTexts.length < ej.solucion.length) {
+        const faltan = ej.solucion.length - placedTexts.length;
+        msg = `Tu código está incompleto: este puzle necesita ${ej.solucion.length} piezas y solo colocaste ${placedTexts.length} (te ${faltan === 1 ? "falta 1 pieza" : "faltan " + faltan + " piezas"}). ${msg}`;
+        if (errorIndices.length === 0) {
+          errorIndices.push(placedTexts.length - 1);
+        }
+      }
+
+      handleWrongAnswer(errorIndices, msg);
+    }
+
+    function handleCorrectAnswer(ej) {
+      state.solvedCurrent = true;
+      state.errorIndices = [];
+      state.solvedCount += 1;
+      state.streak += 1;
+      if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+      const basePts = ej.tipo === "ordenar" ? 150 : 100;
+      const comboBonus = state.streak >= 2 ? (state.streak - 1) * 25 : 0;
+      const gained = basePts + comboBonus;
+      state.score += gained;
+
+      if (state.score > state.bestScore) {
+        state.bestScore = state.score;
+        try { localStorage.setItem("nodomaster_best_score", String(state.bestScore)); } catch (e) {}
+      }
+
+      dom.ideCard.classList.remove("state-error");
+      dom.ideCard.classList.add("state-success");
+
+      SoundFX.success();
+      renderHUD();
+      renderBoard();
+      renderBank();
+
+      const bonusText = comboBonus > 0 ? ` (+${gained} pts · ¡Racha 🔥 x${state.streak}!)` : ` (+${gained} pts)`;
+      const consoleLines = [
+        `<span class="console-prompt">$ javac NodoMaster.java &amp;&amp; java NodoMaster</span>`,
+        ...(ej.salidaConsola || ["✓ Ejecución completada sin errores."]).map(l => escapeHtml(l))
+      ].join("\n");
+
+      showFeedback(
+        "success",
+        `✅ ¡Compilación exitosa!${bonusText}`,
+        "El código Java es sintáctica y lógicamente correcto.",
+        consoleLines
+      );
+
+      updateBottomButtons();
+      dom.feedbackPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function handleWrongAnswer(errorIndices, explanation) {
+      state.errorIndices = errorIndices;
+      state.streak = 0;
+      const lostIdx = state.lives - 1;
+      state.lives = Math.max(0, state.lives - 1);
+
+      dom.ideCard.classList.remove("state-success");
+      dom.ideCard.classList.remove("state-error");
+      void dom.ideCard.offsetWidth; // Reiniciar animación shake
+      dom.ideCard.classList.add("state-error");
+
+      SoundFX.error();
+      renderHUD(lostIdx);
+      renderBoard();
+
+      const vidasMsg = state.lives > 0
+        ? `Te ${state.lives === 1 ? "queda 1 vida" : "quedan " + state.lives + " vidas"}.`
+        : "Te has quedado sin vidas.";
+
+      showFeedback(
+        "error",
+        `❌ Error de compilación / lógica (-1 ❤️)`,
+        `${explanation} ${vidasMsg}`
+      );
+
+      if (state.lives <= 0) {
+        state.gameOverPending = true;
+        renderBank();
+        updateBottomButtons();
+      }
+
+      dom.feedbackPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function showFeedback(kind, title, msg, consoleHtml = null) {
+      dom.feedbackPanel.className = `feedback-panel visible ${kind}`;
+      dom.feedbackHead.textContent = title;
+      dom.feedbackMsg.textContent = msg;
+
+      if (consoleHtml) {
+        dom.consoleBox.innerHTML = consoleHtml;
+        dom.consoleBox.classList.remove("hidden");
+      } else {
+        dom.consoleBox.classList.add("hidden");
+        dom.consoleBox.innerHTML = "";
+      }
+    }
+
+    function hideFeedback() {
+      dom.feedbackPanel.className = "feedback-panel";
+      dom.consoleBox.classList.add("hidden");
+    }
+
+    /* =========================================================================
+       PANTALLAS FINALES: VICTORIA Y GAME OVER
+       ========================================================================= */
+    function showFinalResult(isVictory) {
+      showScreen("result");
+      const total = state.deck.length;
+
+      dom.resScore.textContent = `${state.score}`;
+      dom.resProgress.textContent = `${state.solvedCount}/${total}`;
+      dom.resStreak.textContent = `🔥 ${state.maxStreak}`;
+
+      if (isVictory) {
+        dom.resultCard.className = "result-card victory";
+        dom.resultEmoji.textContent = "🏆";
+        dom.resultTitle.textContent = "¡Victoria NodoMaster!";
+
+        let rank = "Explorador de Enlaces (Rango B)";
+        if (state.lives === MAX_VIDAS) rank = "Arquitecto de Nodos (Rango S+)";
+        else if (state.lives >= 3) rank = "Maestro de Punteros (Rango A)";
+
+        dom.resultRank.textContent = `⭐ ${rank}`;
+        dom.resultRank.classList.remove("hidden");
+        dom.resultSubtitle.textContent = `Has superado los ${total} retos de Java manteniendo ${state.lives} de ${MAX_VIDAS} vidas intactas. ¡Dominas los getters, setters y bucles de recorrido!`;
+        dom.btnRetry.textContent = "🔄 Jugar de nuevo";
+        dom.btnPlayRandom.classList.remove("hidden");
+
+        SoundFX.victory();
+        launchConfetti();
+      } else {
+        dom.resultCard.className = "result-card gameover";
+        dom.resultEmoji.textContent = "💥";
+        dom.resultTitle.textContent = "Game Over";
+        dom.resultRank.classList.add("hidden");
+        dom.resultSubtitle.textContent = `Has llegado al reto ${state.currentIdx + 1} de ${total}. Cada fallo te ayuda a interiorizar cómo funcionan las referencias en Java. ¡Inténtalo de nuevo!`;
+        dom.btnRetry.textContent = "🔄 Reintentar al instante";
+        dom.btnPlayRandom.classList.add("hidden");
+
+        SoundFX.gameover();
+      }
+    }
+
+    function launchConfetti() {
+      dom.confettiLayer.innerHTML = "";
+      const colors = ["#38bdf8", "#10b981", "#fbbf24", "#a78bfa", "#f43f5e", "#34d399"];
+      for (let i = 0; i < 48; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        el.style.animationDelay = `${Math.random() * 0.6}s`;
+        el.style.transform = `rotate(${Math.random() * 360}deg)`;
+        dom.confettiLayer.appendChild(el);
+      }
+      setTimeout(() => { dom.confettiLayer.innerHTML = ""; }, 4600);
+    }
+
+    /* =========================================================================
+       EVENTOS Y DELEGACIÓN
+       ========================================================================= */
+    function bindEvents() {
+      // Sonido
+      dom.btnSound.textContent = SoundFX.isMuted() ? "🔇" : "🔊";
+      dom.btnSound.addEventListener("click", () => {
+        const isMuted = SoundFX.toggle();
+        dom.btnSound.textContent = isMuted ? "🔇" : "🔊";
+      });
+
+      // Botón Home
+      dom.btnHome.addEventListener("click", () => {
+        SoundFX.move();
+        showScreen("start");
+      });
+
+      // Selectores en pantalla inicial
+      dom.startFilterGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-option");
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        SoundFX.move();
+        syncFilterUI();
+      });
+
+      dom.startOrderGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-option");
+        if (!btn) return;
+        state.orderMode = btn.dataset.order;
+        SoundFX.move();
+        syncFilterUI();
+      });
+
+      // Pestañas rápidas superiores (cambian mecánica desde inicio o en partida)
+      document.querySelectorAll(".mode-tab-mini").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const newFilter = tab.dataset.tabFilter;
+          if (state.filter === newFilter && state.screen === "game") return;
+          state.filter = newFilter;
+          SoundFX.move();
+          syncFilterUI();
+          if (state.screen === "game" || state.screen === "result") {
+            startGame();
+          }
+        });
+      });
+
+      // Empezar partida
+      dom.btnStartGame.addEventListener("click", () => {
+        SoundFX.snap();
+        startGame();
+      });
+
+      // Pista
+      dom.btnHint.addEventListener("click", () => {
+        state.hintOpen = !state.hintOpen;
+        dom.hintBox.classList.toggle("visible", state.hintOpen);
+        SoundFX.move();
+      });
+
+      // Delegación en el tablero IDE (huecos y botones ⬆️/⬇️/✖️)
+      dom.ideBody.addEventListener("click", (e) => {
+        const slotBtn = e.target.closest("[data-slot-idx]");
+        if (slotBtn) {
+          handleSlotTap(parseInt(slotBtn.dataset.slotIdx, 10));
+          return;
+        }
+        const ctrlBtn = e.target.closest("[data-action]");
+        if (ctrlBtn) {
+          handleBlockAction(ctrlBtn.dataset.action, parseInt(ctrlBtn.dataset.idx, 10));
+        }
+      });
+
+      // Delegación en el banco de piezas
+      dom.pieceBank.addEventListener("click", (e) => {
+        const pieceBtn = e.target.closest("[data-bank-uid]");
+        if (!pieceBtn || pieceBtn.disabled) return;
+        handleBankTap(pieceBtn.dataset.bankUid);
+      });
+
+      // Barra inferior
+      dom.btnClear.addEventListener("click", clearBoard);
+      dom.btnRun.addEventListener("click", compileAndRun);
+
+      // Pantalla de resultados
+      dom.btnRetry.addEventListener("click", () => {
+        SoundFX.snap();
+        startGame();
+      });
+      dom.btnPlayRandom.addEventListener("click", () => {
+        state.orderMode = "aleatorio";
+        syncFilterUI();
+        SoundFX.snap();
+        startGame();
+      });
+      dom.btnBackMenu.addEventListener("click", () => {
+        SoundFX.move();
+        showScreen("start");
+      });
+    }
+
+    /* =========================================================================
+       INICIALIZACIÓN
+       ========================================================================= */
+    initFontControls();
+    bindEvents();
+    syncFilterUI();
+    showScreen("start");
+  </script>
+</body>
+</html>
+```
